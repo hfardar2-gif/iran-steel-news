@@ -1479,6 +1479,7 @@ function doGet(e) {
     const params = e && e.parameter
       ? e.parameter : {};
 
+    if (params.image !== undefined) return publicNewsImage_(rows, col, String(params.image));
     const limit = Math.max(
       1,
       Math.min(100, parseInt(params.limit, 10) || 30)
@@ -1539,7 +1540,7 @@ function doGet(e) {
 
       success: true,
       application: "Iran Steel News",
-      version: "0.9",
+      version: "0.10",
       updated_at: new Date().toISOString(),
       count: articles.length,
       articles: articles
@@ -1581,4 +1582,28 @@ function testNewsAPI() {
 
   Logger.log(response.getContent());
 
+}
+
+// Public media is addressed only by published news ID, never a Drive ID.
+function publicNewsImage_(sheetRows, col, id) {
+  const unavailable = () => jsonResponse({success:false,message:"Image unavailable."});
+  if (!/^-?\d+_\d+$/.test(id) || id.length > 64) return unavailable();
+  const row = sheetRows.slice(1).find(r => r[col.News_ID] === id &&
+    r[col.Status] === "PUBLISHED" && r[col.Media_Type] === "PHOTO" &&
+    r[col.Media_Status] === "DOWNLOADED");
+  if (!row || !row[col.Media_Drive_ID]) return unavailable();
+  try {
+    const file = DriveApp.getFileById(row[col.Media_Drive_ID]);
+    const folderId = PropertiesService.getScriptProperties().getProperty("MEDIA_FOLDER_ID");
+    if (!folderId || file.isTrashed() || file.getName() !== id + ".jpg" ||
+        file.getMimeType() !== "image/jpeg" || file.getSize() > 2*1024*1024) return unavailable();
+    const parents = file.getParents();
+    let allowed = false;
+    while (parents.hasNext()) if (parents.next().getId() === folderId) allowed = true;
+    if (!allowed) return unavailable();
+    const bytes = file.getBlob().getBytes();
+    if (bytes.length < 3 || bytes.length > 2*1024*1024 ||
+        (bytes[0]&255)!==255 || (bytes[1]&255)!==216 || (bytes[2]&255)!==255) return unavailable();
+    return jsonResponse({success:true,mime:"image/jpeg",data:Utilities.base64Encode(bytes)});
+  } catch (_) { return unavailable(); }
 }
