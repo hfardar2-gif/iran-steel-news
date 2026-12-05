@@ -806,6 +806,7 @@ function classifySteelNews(text) {
 
     CONCENTRATE: ["کنسانتره"],
 
+    PIG_IRON: ["\u0686\u062f\u0646"],
     IRON_ORE: ["سنگ آهن"],
 
     SCRAP: ["قراضه", "ضایعات فولادی"],
@@ -1143,7 +1144,7 @@ function processNewsMedia() {
 
         }
 
-        if (blob.getContentType() !== "image/jpeg") {
+        if (!isJpegPhoto_(blob.getBytes())) {
 
           sheet.getRange(rowNumber, 19)
             .setValue("UNSUPPORTED");
@@ -1152,6 +1153,7 @@ function processNewsMedia() {
 
         }
 
+        blob.setContentType("image/jpeg");
         blob.setName(filename);
 
         const file = folder.createFile(blob);
@@ -1606,4 +1608,8 @@ function publicNewsImage_(sheetRows, col, id) {
         (bytes[0]&255)!==255 || (bytes[1]&255)!==216 || (bytes[2]&255)!==255) return unavailable();
     return jsonResponse({success:true,mime:"image/jpeg",data:Utilities.base64Encode(bytes)});
   } catch (_) { return unavailable(); }
+}
+
+function isJpegPhoto_(bytes) {
+  return bytes && bytes.length >= 4 && (bytes[0]&255)===255 && (bytes[1]&255)===216 && (bytes[2]&255)===255;
 }
