@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.netlify/
+*.log
+credentials.json
+token.json
