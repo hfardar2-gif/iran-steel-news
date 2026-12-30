@@ -20,23 +20,31 @@ export function parsePricePage(html,source,observedAt=new Date().toISOString()){
   const dateNode=nodes(group,n=>has(n,'updatedate'))[0],dateText=compact(dateNode?text(dateNode):''),at=sourceDate(dateText);
   if(!at||quoteStatus(at)==='future')continue;
   const image=nodes(group,n=>n.tagName==='img'&&attr(n,'alt'))[0],manufacturer=compact(attr(image||{},'alt')||attr(group,'data-table-title'));
+  const headerRow=nodes(group,n=>has(n,'tr')&&(n.childNodes||[]).some(c=>has(c,'th')))[0];
+  const headers=(headerRow?.childNodes||[]).filter(n=>has(n,'th')).map(n=>compact(text(n)));
+  const normalHeader=value=>compact(value).replace(/[\s\u200c():]/g,'');
+  const column=label=>headers.findIndex(h=>normalHeader(h).includes(normalHeader(label)));
   const link=nodes(group,n=>has(n,'h2titleproduct'))[0],groupLink=attr(link||{},'href'),sourceURL=groupLink.startsWith('https://ahanmelal.com/')?groupLink:source.url;
   for(const priceNode of nodes(group,n=>has(n,'priceText'))){
    let row=priceNode.parentNode;while(row&&!has(row,'tr'))row=row.parentNode;if(!row)continue;
    const cells=(row.childNodes||[]).filter(n=>has(n,'td'));
-   const product=compact(cells[0]?text(cells[0]):''),specification=cells.slice(1,3).map(n=>compact(text(n))).filter(Boolean).join(' \u00b7 ');
+   const productIndex=headers.findIndex(h=>normalHeader(h).startsWith('نوع')||normalHeader(h)==='نامکالا');
+   const productCell=cells[productIndex>=0?productIndex:0],product=compact(productCell?text(productCell):'');
+   const specification=headers.map((h,i)=>/حالت|آنالیز|ابعاد|عرض|سایز/.test(h)&&cells[i]?compact(text(cells[i])):'').filter(Boolean).join(' \u00b7 ');
    const target=cells.map(n=>attr(n,'href')).find(value=>value.startsWith('#collapse_'))||'';
    const detail=target?nodes(group,n=>attr(n,'id')===target.slice(1))[0]:null;
    const labelNode=detail?nodes(detail,n=>has(n,'th'))[0]:null,valueNode=detail?nodes(detail,n=>has(n,'td'))[0]:null;
    const detailLabels=(labelNode?.childNodes||[]).filter(n=>n.tagName==='span').map(n=>compact(text(n)).replace(/\s*:\s*$/,''));
    const detailValues=(valueNode?.childNodes||[]).filter(n=>n.tagName==='span').map(n=>compact(text(n)));
    const lookup=label=>detailValues[detailLabels.findIndex(s=>s.includes(label))]||'';
-   const rawUnit=lookup('\u0648\u0627\u062d\u062f'),delivery=lookup('\u0628\u0627\u0631\u06af\u06cc\u0631\u06cc'),rawDate=lookup('\u0628\u0647 \u0631\u0648\u0632'),rowDate=sourceDate(rawDate);
+   const inline=label=>{const i=column(label);return i>=0&&cells[i]?compact(text(cells[i])):'';};
+   const rawUnit=inline('واحد')||lookup('واحد'),delivery=inline('بارگیری')||lookup('بارگیری'),rawDate=inline('به روز')||lookup('به روز'),rowDate=sourceDate(rawDate);
    const unit=rawUnit==='\u06a9\u06cc\u0644\u0648\u06af\u0631\u0645'?'kg':rawUnit==='\u062a\u0646'?'ton':['\u0634\u0627\u062e\u0647','\u0639\u062f\u062f'].includes(rawUnit)?'piece':null;
    if(!unit)continue;
    const price=numberValue(text(priceNode)),taxInclusivePrice=numberValue(attr(priceNode,'data-price'));
    if(!product||price===null||price<=0||price>1e12||price!==numberValue(attr(priceNode,'data-price2')))continue;
-   const id=stableId(source.id,target||[attr(group,'id'),product,specification,delivery].join('|'));if(seen.has(id))continue;seen.add(id);
+   const chart=nodes(row,n=>attr(n,'onclick').includes('showChart'))[0],chartId=attr(chart||{},'onclick').match(/showChart\(['"]([^'"]+)['"]\)/)?.[1];
+   const id=stableId(source.id,target||chartId||[attr(group,'id'),product,specification,delivery,price].join('|'));if(seen.has(id))continue;seen.add(id);
    records.push({id,product,manufacturer,specification:specification+(delivery?' \u00b7 '+delivery:''),delivery,category:source.category,price,taxInclusivePrice,currency:'IRT',unit,tax:'excluded',asOf:rowDate||at,asOfPrecision:rowDate?'row':'table',sourceDateRaw:rowDate?rawDate:dateText,source:source.name,sourceURL,origin:'web',observedAt});
   }
  }
