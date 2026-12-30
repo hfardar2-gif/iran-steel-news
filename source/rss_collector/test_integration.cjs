@@ -1,0 +1,15 @@
+const fs=require("fs"),vm=require("vm"),assert=require("assert/strict");
+const rows=[["RSS_chilan_77888","RSS_chilan","77888",new Date(),new Date(),"Chilan","میلگرد ۱۲","","","","PRICE","TEXT","","https://chilanonline.com/2026/12/13/77888/","PENDING_REVIEW",new Date(),"REBAR","","","","","",""]];
+const headers=["News_ID","Channel_ID","Message_ID","Published_Date","Received_Date","Source","Original_Text","English_Title","English_Text","Chinese_Text","Category","Media_Type","Media_ID","Original_Link","Status","Updated_Date","Product_Category","Media_Drive_ID","Media_Status","OCR_Persian","OCR_English","OCR_Chinese","OCR_Status"];
+const sheet={getLastRow:()=>rows.length+1,getRange:(r,c,n=1,w=1)=>({getDisplayValues:()=>[headers],getValues:()=>rows.map(a=>a.slice()),setValues:vs=>vs.forEach((v,i)=>{if(r+i-2===rows.length)rows.push(Array(23).fill(""));v.forEach((x,j)=>rows[r+i-2][c+j-1]=x)}),setNote:()=>{},setValue:v=>rows[r-2][c-1]=v})};
+let triggers=[];
+const item=(id,host,title)=>({getChildText:k=>({title,link:"https://"+host+"/news/"+id,guid:"https://"+host+"/?p="+id,pubDate:"Sun, 13 Dec 2026 07:31:46 GMT"})[k]});
+const ctx=vm.createContext({LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>{}})},PropertiesService:{getScriptProperties:()=>({getProperty:()=>"existing"})},SpreadsheetApp:{openById:()=>({getSheetByName:()=>sheet}),flush:()=>{}},classifySteelNews:()=>({categories:"PRICE",products:"REBAR"}),translateSteelNews:(s,l)=>l==="en"?"Rebar 12":"螺纹钢 12",Logger:{log:()=>{}},ScriptApp:{getProjectTriggers:()=>triggers,newTrigger:n=>({timeBased:()=>({everyMinutes:m=>({create:()=>triggers.push({getHandlerFunction:()=>n,minutes:m})})})}),deleteTrigger:t=>triggers=triggers.filter(x=>x!==t)}});
+vm.runInContext(fs.readFileSync(__dirname+"/../backend/Rss.js","utf8"),ctx);
+assert.equal(ctx.rssRecord_({key:"chilan",name:"Chilan",host:"chilanonline.com"},item("1","chilanonline.com","")),null);
+ctx.rssFetch_ = f=> f.key==="chilan"?[{id:"RSS_chilan_77888",url:rows[0][13]},{id:"RSS_chilan_999",url:"https://chilanonline.com/news/999",title:"میلگرد ۱۲",source:f.name,channel:"RSS_chilan",message:"999",date:new Date()}]:[];
+ctx.processRssNews();assert.equal(rows.length,2);assert(rows.every(r=>r[7]&&r[9]&&r[14]==="PENDING_REVIEW"));
+ctx.processRssNews();assert.equal(rows.length,2);
+ctx.enableRssAutomation();ctx.enableRssAutomation();assert.equal(triggers.length,1);assert.equal(triggers[0].minutes,15);
+assert.equal(ctx.rssNumbers_("۱۲۳"),"123");
+console.log("PASS: malformed item, existing ID, new RSS row, EN/ZH integration, no publication, duplicate rerun, trigger idempotency, numeric normalization");

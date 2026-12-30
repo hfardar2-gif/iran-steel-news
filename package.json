@@ -1,0 +1,17 @@
+{
+  "name": "fardar-steel-cloud-preview",
+  "version": "1.4.1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "parse5": "8.1.1",
+    "jalaali-js": "1.2.8",
+    "fflate": "0.8.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

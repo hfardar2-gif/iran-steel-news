@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="اخبار و اطلاعات بازار فولاد ایران با منبع و زمان انتشار">
+<title>AKA XII | بازار فولاد ایران</title><link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css?v=140"><script defer src="/app.js?v=140"></script><script defer src="/prices-ui.js?v=140"></script>
+</head>
+<body>
+<header class="masthead"><div class="shell top">
+<a class="brand" href="/" aria-label="AKA XII"><span class="brand-mark">XII</span><span>AKA XII<small id="brand-sub">STEEL INTELLIGENCE</small></span></a>
+<div class="controls"><nav class="languages" aria-label="Language"><button data-lang="fa">فارسی</button><button data-lang="en">EN</button><button data-lang="zh">中文</button></nav><button id="theme" type="button">◐</button></div>
+</div></header>
+<main class="shell">
+<section class="hero"><div><div class="eyebrow"><span class="pulse"></span><span id="eyebrow"></span></div><h1 id="heading"></h1><p id="subtitle"></p><div class="hero-actions"><a href="#prices" id="jump-prices"></a><a href="#news" id="jump-news"></a><button id="reload" class="primary"></button><a href="#sources" id="view-sources"></a></div></div><div class="hero-fact"><span id="fact-label"></span><strong id="fact-value">—</strong><small id="fact-note"></small></div></section>
+<section class="metrics" aria-label="Market news overview"><div><span id="count-label"></span><strong id="count">—</strong><small id="count-note"></small></div><div><span id="today-label"></span><strong id="today">—</strong><small id="today-note"></small></div><div><span id="sources-label"></span><strong id="source-count">—</strong><small id="sources-note"></small></div><div><span id="last-label"></span><strong class="date-metric" id="latest-date">—</strong><small id="last-note"></small></div></section>
+<section class="price-section" id="prices">
+<div class="section-heading"><div><div class="eyebrow muted" id="price-kicker"></div><h2 id="price-title"></h2></div><button type="button" id="price-refresh"></button></div>
+<p class="section-description" id="price-note"></p>
+<div class="price-metrics"><div><span id="price-total-label"></span><strong id="price-count">—</strong></div><div><span id="price-fresh-label"></span><strong id="price-fresh-count">—</strong></div><div><span id="excel-total-label"></span><strong id="excel-count">0</strong></div></div>
+<div class="toolbar price-toolbar"><label><span id="price-search-label"></span><input id="price-query" type="search"></label><label><span id="price-category-label"></span><select id="price-category"></select></label><label><span id="price-origin-label"></span><select id="price-origin"></select></label><label class="check-label"><input id="price-fresh" type="checkbox"><span id="price-fresh-only"></span></label><button id="price-export" type="button"></button></div>
+<div id="price-status" class="price-status" role="status"></div>
+<div class="price-table-wrap"><table id="price-table"><thead><tr><th id="price-th-product"></th><th id="price-th-price"></th><th id="price-th-unit"></th><th id="price-th-tax"></th><th id="price-th-date"></th><th id="price-th-source"></th></tr></thead><tbody id="price-body"></tbody></table></div>
+<div class="price-pager"><span id="price-pages"></span><div><button id="price-prev" type="button"></button><button id="price-next" type="button"></button></div></div>
+<div id="price-source-health" class="price-source-health"></div>
+<details class="excel-panel" id="excel-import"><summary id="excel-title"></summary><p id="excel-note"></p><p class="schema"><code>product, price, currency, unit, asOf</code><br><span id="excel-schema-note"></span></p><div class="excel-actions"><input id="excel-file" type="file" accept=".xlsx,.csv"><button id="excel-preview" type="button"></button><button id="excel-commit" type="button" disabled></button></div><div id="excel-result" role="status"></div></details>
+</section>
+<section class="workspace" id="news">
+<div class="section-heading"><div><div class="eyebrow muted" id="section-kicker"></div><h2 id="latest"></h2></div><span id="status" role="status"></span></div>
+<div id="notice" class="notice" hidden role="status"></div>
+<div class="toolbar"><div class="tabs" role="group" id="tabs"><button data-mode="all"></button><button data-mode="headline"></button><button data-mode="editorial"></button></div>
+<div class="filters"><label class="search-field"><span id="search-label"></span><input id="search" type="search"></label><label><span id="product-label"></span><select id="product"></select></label><label><span id="category-label"></span><select id="category"></select></label><label><span id="source-label"></span><select id="source"></select></label><label><span id="date-label"></span><input id="date" type="date"></label></div>
+<div class="filter-summary"><span id="result-count" aria-live="polite"></span><button id="clear" class="text-button" type="button"></button></div></div>
+<section id="feed" aria-label="News feed"></section>
+</section>
+<section class="source-section" id="sources"><div class="section-heading"><div><div class="eyebrow muted" id="sources-kicker"></div><h2 id="source-title"></h2></div><span id="checked"></span></div><p class="section-description" id="source-note"></p><div id="source-cards" class="source-grid"></div></section>
+<footer><div><strong>AKA XII</strong><span id="foot"></span></div><span id="version">V1.4.0 · LOCAL PREVIEW</span></footer>
+</main>
+</body></html>

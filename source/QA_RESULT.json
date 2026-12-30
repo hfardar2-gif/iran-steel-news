@@ -1,0 +1,99 @@
+{
+  "at": "2026-12-30T13:22:34.284Z",
+  "base": "http://127.0.0.1:8002",
+  "views": [
+    {
+      "width": 1440,
+      "language": "fa",
+      "articles": 36,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "language": "en",
+      "articles": 36,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "language": "zh",
+      "articles": 36,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "language": "fa",
+      "articles": 36,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "language": "en",
+      "articles": 36,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "language": "zh",
+      "articles": 36,
+      "noOverflow": true
+    }
+  ],
+  "checks": [
+    "editorial tab",
+    "headlines tab",
+    "search, empty state and clear",
+    "source filter",
+    "localized page titles",
+    "dark theme",
+    "no browser runtime errors"
+  ],
+  "live": {
+    "headlines": 34,
+    "published": 2,
+    "sources": [
+      {
+        "id": "chilan",
+        "name": "چیلان",
+        "url": "https://chilanonline.com/feed/",
+        "status": "ok",
+        "checkedAt": "2026-12-30T13:22:34.876Z",
+        "count": 10,
+        "latestPublishedAt": "2026-12-30T13:01:53.000Z"
+      },
+      {
+        "id": "fouladban",
+        "name": "فولادبان",
+        "url": "https://fouladban.com/feed/",
+        "status": "ok",
+        "checkedAt": "2026-12-30T13:22:34.879Z",
+        "count": 10,
+        "latestPublishedAt": "2026-12-30T10:26:46.000Z"
+      },
+      {
+        "id": "steeliran",
+        "name": "انجمن فولاد ایران",
+        "url": "https://steeliran.org/feed/",
+        "status": "ok",
+        "checkedAt": "2026-12-30T13:22:34.886Z",
+        "count": 10,
+        "latestPublishedAt": "2026-12-30T12:20:34.000Z"
+      },
+      {
+        "id": "irasin",
+        "name": "ایراسین",
+        "url": "https://www.irasin.ir/rss",
+        "filterSteel": true,
+        "status": "ok",
+        "checkedAt": "2026-12-30T13:22:34.889Z",
+        "count": 4,
+        "latestPublishedAt": "2026-12-30T11:40:00.000Z"
+      }
+    ]
+  },
+  "image": {
+    "status": 200,
+    "bytes": 28152,
+    "jpeg": true
+  }
+}

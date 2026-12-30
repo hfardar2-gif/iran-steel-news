@@ -1,0 +1,100 @@
+{
+  "at": "2026-12-30T13:22:44.260Z",
+  "rows": 544,
+  "byCategory": {
+    "REBAR": 358,
+    "HRC": 106,
+    "GI": 80
+  },
+  "freshness": {
+    "recent": 473,
+    "old": 71
+  },
+  "sources": [
+    {
+      "id": "ahanmelal-rebar",
+      "name": "آهن ملل · میلگرد",
+      "category": "REBAR",
+      "url": "https://ahanmelal.com/rebar/ribbed-rebar-price",
+      "status": "ok",
+      "checkedAt": "2026-12-30T13:22:34.839Z",
+      "count": 358
+    },
+    {
+      "id": "ahanmelal-hrc",
+      "name": "آهن ملل · ورق سیاه",
+      "category": "HRC",
+      "url": "https://ahanmelal.com/steel-sheet/steel-black-sheet-price",
+      "status": "ok",
+      "checkedAt": "2026-12-30T13:22:34.846Z",
+      "count": 106
+    },
+    {
+      "id": "ahanmelal-gi",
+      "name": "آهن ملل · گالوانیزه",
+      "category": "GI",
+      "url": "https://ahanmelal.com/steel-sheet/galvanized-sheet-price",
+      "status": "ok",
+      "checkedAt": "2026-12-30T13:22:34.850Z",
+      "count": 80
+    }
+  ],
+  "newsSheet": {
+    "type": "google-sheet",
+    "name": "Iran Steel News - Database",
+    "tab": "NEWS",
+    "url": "https://docs.google.com/spreadsheets/d/1-lPnzJsVUSqIQqGS0a7cU5KVo1PqhywADDnuV-Dp9nc/edit?gid=861513485#gid=861513485",
+    "publishedOnly": true,
+    "status": "ok",
+    "checkedAt": "2026-12-30T13:22:35.532Z"
+  },
+  "views": [
+    {
+      "width": 1440,
+      "language": "fa",
+      "visiblePrices": 20,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "language": "en",
+      "visiblePrices": 20,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "language": "zh",
+      "visiblePrices": 20,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "language": "fa",
+      "visiblePrices": 20,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "language": "en",
+      "visiblePrices": 20,
+      "noOverflow": true
+    },
+    {
+      "width": 390,
+      "language": "zh",
+      "visiblePrices": 20,
+      "noOverflow": true
+    }
+  ],
+  "checks": [
+    "real positive prices with explicit currency/unit",
+    "source row dates",
+    "published-only original Persian from supplied sheet",
+    "category/search/pagination/recent filters",
+    "Excel-compatible CSV export",
+    "real CSV upload preview",
+    "preview does not overwrite data",
+    "cross-origin import rejected",
+    "no browser errors"
+  ]
+}

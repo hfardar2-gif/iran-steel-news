@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {numberValue,sourceDate,quoteStatus,validatePriceRows,csvRows,parseCSV} from '../server/market-data.mjs';
+import {parsePricePage} from '../server/prices.mjs';
+import {publishedNews} from '../server/sheet-news.mjs';
+import {importFile} from '../server/excel-import.mjs';
+assert.equal(numberValue('۱۲۹٬۰۹۱'),129091);assert.equal(numberValue('تماس'),null);assert.equal(numberValue('1e9'),null);
+assert.equal(sourceDate('۱۴۰۵/۱۰/۹ ساعت ۱۴:۳۰:۲۹'),'2026-12-30T11:00:29.000Z');
+assert.equal(sourceDate('2026-02-30'),null);assert.equal(sourceDate('2026-12-30T11:00:29.000Z'),'2026-12-30T11:00:29.000Z');
+assert.equal(quoteStatus('2026-12-27T00:00:00Z',Date.parse('2026-12-30T00:00:00Z')),'old');
+const source={id:'fixture',category:'REBAR',name:'Test only',url:'https://ahanmelal.com/rebar/ribbed-rebar-price'};
+function fixtureRow(id,delivery,price){
+ return '<div class="tr tr-row"><div class="td">Rebar 12</div><div class="td">A3</div><div class="td">12m</div><div class="td priceText" data-price2="'+price+'" data-price="'+(price+10)+'">'+price+'</div><div class="td" href="#collapse_'+id+'"></div></div><div id="collapse_'+id+'"><div class="th"><span>واحد :</span><span>بارگیری :</span><span>به روز رسانی :</span></div><div class="td"><span>کیلوگرم</span><span>'+delivery+'</span><span>۱۴۰۵/۱۰/۸</span></div></div>';
+}
+const html='<div class="filterTable" id="group"><img alt="Factory"><p class="updatedate">۱۴۰۵/۱۰/۹ ساعت ۱۴:۳۰:۲۹</p>'+fixtureRow('a','Factory',100)+fixtureRow('b','Warehouse',110)+'</div>';
+const quotes=parsePricePage(html,source);
+assert.equal(quotes.length,2);assert.notEqual(quotes[0].id,quotes[1].id);assert.notEqual(quotes[0].specification,quotes[1].specification);
+assert.equal(quotes[0].asOf,'2026-12-28T20:30:00.000Z');assert.equal(quotes[0].asOfPrecision,'row');assert.equal(quotes[0].currency,'IRT');assert.equal(quotes[0].unit,'kg');assert.equal(quotes[0].tax,'excluded');
+assert.equal(quotes[0].price,100);assert.equal(quotes[0].taxInclusivePrice,110);
+const input={product:'Test fixture only',price:100,currency:'IRT',unit:'kg',asOf:'2026-12-29',source:'Fixture'};
+assert.equal(validatePriceRows([input],'test.csv').records[0].price,100);
+assert.equal(validatePriceRows([{...input,currency:'IRR'}],'test.csv').records[0].price,100);
+assert.equal(validatePriceRows([{...input,currency:''}],'test.csv').errors.length,1);
+assert.equal(validatePriceRows([input,{...input,price:101}],'test.csv').errors[0].issues[0],'CONFLICTING_DUPLICATE');
+assert.equal(validatePriceRows([{...input,asOf:'2099-01-01'}],'test.csv').records.length,0);
+const csv=csvRows([{...input,product:'Rebar, factory',manufacturer:'A "quoted" name'}]),parsed=parseCSV(csv);assert.equal(parsed[0].product,'Rebar, factory');assert.equal(parsed[0].manufacturer,'A "quoted" name');
+assert.throws(()=>parseCSV('product,price\n"broken'),/INVALID_CSV/);
+const result=await importFile(Buffer.from(csv),'test.csv',false);assert(result.success);assert.equal(result.committed,false);assert.equal(result.accepted,1);
+const headers=['News_ID','Published_Date','Source','Original_Text','Status','Media_Drive_ID','OCR_Status','OCR_English'];
+const sheet={status:'ok',table:{cols:headers.map(label=>({label})),rows:[['ok','12/5/2026 14:15:55','Source','Approved Persian','PUBLISHED','PRIVATE_ID','PENDING','PRIVATE_OCR'],['pending','12/5/2026 14:15:55','Source','Do not publish','PENDING_REVIEW','','','']].map(row=>({c:row.map(v=>({v}))}))}};
+const approved=publishedNews(sheet);assert.equal(approved.length,1);assert.equal(approved[0].content_fa,'Approved Persian');assert.equal(approved[0].ocr_en,'');assert(!JSON.stringify(approved).includes('PRIVATE_ID'));assert(!JSON.stringify(approved).includes('Do not publish'));
+console.log('PASS: exact price units/currency, Jalali/date validation, row dates, delivery variants, tax bases, spreadsheet validation, CSV roundtrip, preview-only import, and published-only NEWS projection');

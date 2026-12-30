@@ -1,0 +1,21 @@
+{
+  "name": "iran-steel-news",
+  "version": "1.4.0",
+  "private": true,
+  "description": "AKA XII Iran Steel News - existing Google Sheets backend and public source headlines",
+  "scripts": {
+    "start": "node preview.mjs",
+    "test": "node rss_collector/test_integration.cjs && node rss_collector/test_headlines.mjs && node rss_collector/test_market.mjs",
+    "test:browser": "node rss_collector/test_browser.cjs && node rss_collector/test_prices_browser.cjs",
+    "check": "node --check public/app.js && node --check public/prices-ui.js && node --check preview.mjs && node --check server/market-data.mjs && node --check server/prices.mjs && node --check server/price-api.mjs && node --check server/excel-import.mjs && node --check server/sheet-news.mjs && node --check netlify/functions/news.mjs && node --check netlify/functions/headlines.mjs",
+    "test:excel": "node rss_collector/test_excel.mjs",
+    "test:recovery": "node rss_collector/test_cached_news.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "jalaali-js": "1.2.8",
+    "parse5": "8.1.1"
+  }
+}
