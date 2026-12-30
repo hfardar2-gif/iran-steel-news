@@ -44,7 +44,7 @@ export function parsePricePage(html,source,observedAt=new Date().toISOString()){
    const price=numberValue(text(priceNode)),taxInclusivePrice=numberValue(attr(priceNode,'data-price'));
    if(!product||price===null||price<=0||price>1e12||price!==numberValue(attr(priceNode,'data-price2')))continue;
    const chart=nodes(row,n=>attr(n,'onclick').includes('showChart'))[0],chartId=attr(chart||{},'onclick').match(/showChart\(['"]([^'"]+)['"]\)/)?.[1];
-   const id=stableId(source.id,target||chartId||[attr(group,'id'),product,specification,delivery,price].join('|'));if(seen.has(id))continue;seen.add(id);
+   const id=stableId(source.id,target||[chartId||attr(group,'id'),product,specification,delivery,unit].join('|'));if(seen.has(id))continue;seen.add(id);
    records.push({id,product,manufacturer,specification:specification+(delivery?' \u00b7 '+delivery:''),delivery,category:source.category,price,taxInclusivePrice,currency:'IRT',unit,tax:'excluded',asOf:rowDate||at,asOfPrecision:rowDate?'row':'table',sourceDateRaw:rowDate?rawDate:dateText,source:source.name,sourceURL,origin:'web',observedAt});
   }
  }
