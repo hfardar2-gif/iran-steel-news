@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {canManage} from '../cloud/access.mjs';
+const make=headers=>new Request('https://example.test/api/prices/import',{headers});
+const env={PREVIEW_OWNER_EMAIL:'owner@example.test'};
+assert.equal(canManage(make({}),env),false);
+assert.equal(canManage(make({'oai-authenticated-user-id':'visitor','oai-authenticated-user-email':'visitor@example.test'}),env),false);
+assert.equal(canManage(make({'oai-authenticated-user-id':'owner','oai-authenticated-user-email':'OWNER@example.test'}),env),true);
+assert.equal(canManage(make({'oai-authenticated-user-email':'owner@example.test'}),env),false);
+assert.equal(canManage(make({'oai-authenticated-user-id':'owner','oai-authenticated-user-email':'owner@example.test'}),{}),false);
+console.log('PASS: anonymous and non-owner writes denied, owner allowed, missing owner config fails closed');

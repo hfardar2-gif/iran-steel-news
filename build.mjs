@@ -4,7 +4,7 @@ import {build} from 'esbuild';
 const root=import.meta.dirname,assets={};
 for(const name of ['index.html','app.js','prices-ui.js','style.css','favicon.svg','sample.json']){
  let body=await fs.readFile(path.join(root,'source/public',name),'utf8');
- if(name==='index.html')body=body.replace('V1.4.0 · LOCAL PREVIEW','V1.4.1 · ONLINE PREVIEW');
+ if(name==='index.html')body=body.replace('V1.4.0 · LOCAL PREVIEW','V1.4.2 · ONLINE PREVIEW');
  assets['/'+name]={body,type:({'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json; charset=utf-8'})[path.extname(name)]};
 }
 await fs.writeFile(path.join(root,'cloud/assets.mjs'),'export default '+JSON.stringify(assets)+';\n');

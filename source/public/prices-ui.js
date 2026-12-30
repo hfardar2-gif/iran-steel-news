@@ -4,6 +4,7 @@ const t=(fa,en,zh)=>[fa,en,zh][language()],num=value=>new Intl.NumberFormat(loca
 const node=(tag,value='',cls='')=>{const n=document.createElement(tag);n.textContent=value;if(cls)n.className=cls;return n;};
 let records=[],sources=[],spreadsheet={},checked='',loading=false,failed=false,page=1,previewed=null,uploading=false;
 const labels={
+'owner-login':['ورود مدیریت','Owner sign-in','所有者登录'],
 'price-kicker':['قیمت و داده‌های بازار','MARKET PRICES & DATA','市场价格与数据'],'price-title':['تابلوی قیمت محصولات فولادی','Steel product prices','钢铁产品价格'],
 'price-refresh':['به‌روزرسانی قیمت‌ها','Refresh prices','刷新价格'],'price-note':['قیمت پیشنهادی فروشنده با واحد و مالیات مشخص؛ تاریخ هر قیمت از ردیف منبع یا با برچسب از جدول گرفته می‌شود. نرخ‌های قدیمی برچسب دارند.','Supplier quotes with explicit currency, units and tax basis. Dates come from each source row, or the table when labelled; older quotes are marked.','供应商报价明确标注币种、单位及税务口径。日期来自来源表，旧报价有标记。'],
 'price-total-label':['قیمت ثبت‌شده','Available quotes','可用报价'],'price-fresh-label':['دارای تاریخ ۴۸ ساعت اخیر','Dated within 48 hours','日期在48小时内'],'excel-total-label':['ردیف فایل قیمت','Connected spreadsheet rows','已连接的表格行'],
@@ -72,5 +73,6 @@ $('price-refresh').onclick=loadPrices;$('price-prev').onclick=()=>{page--;render
 for(const id of ['price-query','price-category','price-origin','price-fresh'])$(id).addEventListener(id==='price-query'?'input':'change',()=>{page=1;render();});
 $('price-export').onclick=()=>{const q=new URLSearchParams({q:$('price-query').value,category:$('price-category').value,origin:$('price-origin').value,recent:$('price-fresh').checked?'1':'0'});location.href='/api/prices/export?'+q;};
 $('excel-preview').onclick=()=>upload(false);$('excel-commit').onclick=()=>upload(true);$('excel-file').onchange=()=>{previewed=null;$('excel-commit').disabled=true;$('excel-result').replaceChildren();};
+fetch('/api/session',{cache:'no-store'}).then(r=>r.json()).then(data=>{const allowed=data.canImport===true;$('excel-import').hidden=!allowed;$('owner-login').hidden=allowed;}).catch(()=>{$('excel-import').hidden=true;});
 document.addEventListener('steel-language',refreshLabels);window.refreshPrices=loadPrices;refreshLabels();loadPrices();setInterval(()=>{if(!document.hidden)loadPrices();},300000);
 })();
